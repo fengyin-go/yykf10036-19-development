@@ -12,6 +12,14 @@
         <button class="btn" data-testid="export" type="button" @click="exportRows">
           导出{{ meta.name }}清单
         </button>
+        <RouterLink
+          v-if="handoverLink"
+          class="btn"
+          :to="handoverLink.to"
+          :data-testid="handoverLink.testId"
+        >
+          {{ handoverLink.label }}
+        </RouterLink>
       </div>
     </header>
 
@@ -115,6 +123,16 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+// 病害评估与修复方案共享并审移交入口：评估侧发起，方案侧办理。
+const handoverLink = computed<{ to: string; label: string; testId: string } | null>(() => {
+  if (meta.key === 'condition_eval') {
+    return { to: '/handover', label: '按鉴定轮次发起并审移交', testId: 'open-handover-submit' }
+  }
+  if (meta.key === 'restoration_plan') {
+    return { to: '/handover', label: '查看并审移交与可办理部位', testId: 'open-handover-review' }
+  }
+  return null
+})
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
